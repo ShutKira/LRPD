@@ -1,0 +1,72 @@
+---
+title: "Informe de Análisis Estadístico: Episodios de Asma (LRPD 3)"
+date: "2026-12-06"
+lang: es
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    code-fold: true
+    theme: cosmo
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Descripción y Objetivo del Proyecto
+
+El presente informe documenta de forma reproducible el procesamiento, análisis descriptivo y modelado estadístico de la base de datos **S10 Asma**. El objetivo es determinar cómo influyen el sexo, la presencia de infecciones respiratorias recurrentes y el malestar psicológico (puntaje GHQ-12) en la frecuencia de episodios de asma.
+
+# 2. Carga y Limpieza de Datos
+
+```{r}
+paquetes <- c("ggplot2", "dplyr", "knitr", "MASS")
+faltantes <- paquetes[!paquetes %in% rownames(installed.packages())]
+if (length(faltantes) > 0) install.packages(faltantes, repos = "[https://cloud.r-project.org](https://cloud.r-project.org)")
+invisible(lapply(paquetes, library, character.only = TRUE))
+
+ruta <- ifelse(file.exists("../datos/s10_asma_original.csv"), "../datos/s10_asma_original.csv", "datos/s10_asma_original.csv")
+datos <- read.csv(ruta, stringsAsFactors = FALSE, check.names = FALSE)
+
+names(datos) <- tolower(gsub("[ .-]+", "_", names(datos)))
+datos$sexo <- as.factor(tolower(trimws(datos$sexo)))
+datos$infec_resp_recur <- as.factor(tolower(trimws(datos$infec_resp_recur)))
+datos$ghq12 <- as.numeric(datos$ghq12)
+datos$episod_asma <- as.numeric(datos$episod_asma)
+
+datos_limpios <- na.omit(datos)
+datos_limpios <- datos_limpios[!duplicated(datos_limpios), ]
+```
+
+# 3. Análisis Estadístico Descriptivo
+
+```{r}
+tab_sexo <- as.data.frame(table(datos_limpios$sexo))
+names(tab_sexo) <- c("Sexo", "Frecuencia")
+tab_sexo$Porcentaje <- round(100 * tab_sexo$Frecuencia / sum(tab_sexo$Frecuencia), 2)
+knitr::kable(tab_sexo, caption = "Distribución por sexo")
+
+tab_infec <- as.data.frame(table(datos_limpios$infec_resp_recur))
+names(tab_infec) <- c("Infecciones Recurrentes", "Frecuencia")
+tab_infec$Porcentaje <- round(100 * tab_infec$Frecuencia / sum(tab_infec$Frecuencia), 2)
+knitr::kable(tab_infec, caption = "Presencia de infecciones respiratorias recurrentes")
+```
+
+# 4. Modelado Estadístico (Poisson vs. Binomial Negativa)
+
+```{r}
+cor_sp <- cor.test(datos_limpios$ghq12, datos_limpios$episod_asma, method = "spearman", exact = FALSE)
+cor_sp
+
+mod_poisson <- glm(episod_asma ~ sexo + infec_resp_recur + ghq12, family = poisson(link = "log"), data = datos_limpios)
+mod_nb <- MASS::glm.nb(episod_asma ~ sexo + infec_resp_recur + ghq12, data = datos_limpios)
+
+comp_aic <- data.frame(
+  Modelo = c("Regresión de Poisson", "Regresión Binomial Negativa"),
+  AIC = c(AIC(mod_poisson), AIC(mod_nb))
+)
+knitr::kable(comp_aic, digits = 2, caption = "Comparación de bondad de ajuste mediante AIC")
+summary(mod_nb)
+```
