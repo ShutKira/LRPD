@@ -62,26 +62,31 @@ Para facilitar la comprensión de los resultados se elaboran diferentes gráfico
 
 Los archivos se distribuyen en diferentes carpetas para mantener un orden adecuado y facilitar el acceso a la información:
 
-
+```text
 LRPD/
-│
 ├── datos/
 │   ├── s10_asma_original.csv
 │   └── s10_asma_limpio.csv
-│
 ├── scripts/
 │   └── preparacion_datos.R
-│
 ├── resultados/
-│   └── tablas_estadisticas
-│
+│   ├── frecuencia_sexo.csv
+│   ├── frecuencia_infecciones.csv
+│   ├── resumen_variables_numericas.csv
+│   ├── evaluacion_sobredispersion.csv
+│   └── comparacion_modelos_AIC.csv
 ├── graficos/
-│   ├── grafico_barras
-│   ├── histogramas
-│   ├── boxplots
-│   └── dispersion
-│
+│   ├── frecuencia_sexo.png
+│   ├── frecuencia_infecciones.png
+│   ├── episodios_asma.png
+│   ├── ghq12.png
+│   ├── asma_por_sexo.png
+│   ├── asma_por_infecciones.png
+│   └── ghq12_vs_asma.png
+├── redaccion/
+│   └── informe_asma.html
 └── README.md
+```
 
 # 8. Recursos y herramientas empleadas
 
